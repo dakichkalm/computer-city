@@ -1,0 +1,144 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مدينة الحاسوب</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#6bb3ff;background-image:linear-gradient(#6bb3ff 60%,#7ec850 60%);min-height:100vh;color:#222}
+.wrap{max-width:720px;margin:0 auto;padding:12px}
+.bar{display:flex;justify-content:space-between;align-items:center;background:#3b2a1a;color:#fff;border:4px solid #1d140b;padding:8px 12px;font-weight:bold}
+h1{margin:10px 0;text-align:center;color:#fff;text-shadow:3px 3px 0 #1d140b;font-size:30px}
+.map{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.blk{background:#8b5a2b;border:4px solid #1d140b;box-shadow:inset 0 10px 0 #5fb02e,inset 0 -6px 0 #6b431c;padding:26px 8px 12px;text-align:center;color:#fff;font-size:18px;font-weight:bold;cursor:pointer;image-rendering:pixelated}
+.blk .em{font-size:38px;display:block}.blk.lock{filter:grayscale(1) brightness(.6);cursor:not-allowed}
+.blk small{display:block;margin-top:4px;font-size:15px}
+.card{background:#fff;border:4px solid #1d140b;padding:16px;margin-top:12px}
+.q{font-size:21px;font-weight:bold;margin-bottom:12px;line-height:1.6}
+.opt{display:block;width:100%;text-align:right;font-size:19px;padding:12px;margin:8px 0;background:#c6c6c6;border:4px solid #555;border-top-color:#fff;border-left-color:#8a8a8a;cursor:pointer;font-family:inherit}
+.opt:hover{background:#d8d8d8}.opt.ok{background:#5fb02e;color:#fff}.opt.no{background:#d33;color:#fff}.opt.sel{background:#ffd54a}
+.btn{background:#5fb02e;color:#fff;border:4px solid #1d140b;font-size:19px;padding:10px 18px;cursor:pointer;font-family:inherit;font-weight:bold}
+.msg{margin-top:10px;font-size:18px;font-weight:bold}.good{color:#2a7d0c}.bad{color:#c22}
+.prog{height:14px;background:#ddd;border:3px solid #1d140b;margin-bottom:10px}.prog i{display:block;height:100%;background:#5fb02e}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cols .opt{margin:0}
+.big{font-size:60px;text-align:center}.center{text-align:center}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.badges span{font-size:28px}
+</style></head><body><div class="wrap"><h1>⛏️ مدينة الحاسوب</h1><div id="app"></div></div>
+<script>
+const S=[
+{n:"بوابة الحاسوب",e:"🏰",q:[
+{t:"mc",q:"الحاسوب جهاز يسمح بـ:",a:"استقبال المعلومات ومعالجتها وتخزينها وإخراج النتائج",w:["إخراج المعلومات فقط","طباعة الأوراق فقط","تخزين الملفات فقط"]},
+{t:"mc",q:"الإعلام الآلي علم يسمح بمعالجة المعلومات بطريقة آلية عن طريق:",a:"الحاسوب",w:["الطابعة","الفأرة","الشاشة"]},
+{t:"mc",q:"ينقسم الحاسوب إلى جزأين أساسيين هما:",a:"العتاد والبرمجيات",w:["الذاكرة والمعالج","الإدخال والإخراج","الشاشة ولوحة المفاتيح"]},
+{t:"mc",q:"الجزء الملموس من الحاسوب هو:",a:"العتاد",w:["البرمجيات","الملفات","الأيقونات"]},
+{t:"mc",q:"الجزء غير الملموس من الحاسوب هو:",a:"البرمجيات",w:["العتاد","الشاشة","الوحدة المركزية"]},
+{t:"tf",q:"الوحدة المركزية هي عقل الحاسوب.",a:true},
+{t:"order",q:"رتّب مخطط عمل الحاسوب:",items:["معطيات (إدخال)","حاسوب (معالجة وتخزين)","نتائج (إخراج)"]},
+{t:"mc",q:"من فوائد الحاسوب:",a:"التعلم والترفيه والاتصال بالآخرين",w:["قلي الطعام","تنظيف المنزل","قيادة السيارة"]}]},
+{n:"قرية المكونات",e:"🏘️",q:[
+{t:"mc",q:"المكونات الأساسية للحاسوب هي:",a:"لوحة المفاتيح والشاشة والوحدة المركزية",w:["الفأرة والطابعة والماسح الضوئي","الطابعة ومكبر الصوت والفأرة","الفأرة والماسح الضوئي والشاشة"]},
+{t:"tf",q:"الفأرة من المكونات الأساسية للحاسوب.",a:false},
+{t:"tf",q:"الماسح الضوئي من المكونات الأساسية للحاسوب.",a:false},
+{t:"tf",q:"الوحدة المركزية من المكونات الثانوية للحاسوب.",a:false},
+{t:"tf",q:"المكونات الأساسية هي التي يمكننا الاستغناء عنها.",a:false},
+{t:"tf",q:"العتاد هو مكونات الحاسوب الملموسة.",a:true},
+{t:"tf",q:"الشاشة من المكونات الأساسية للحاسوب.",a:true}]},
+{n:"منجم الوحدات",e:"⛏️",q:[
+{t:"match",q:"اربط كل جهاز بوظيفته:",pairs:[["لوحة المفاتيح","وحدة إدخال"],["الشاشة","وحدة إخراج"],["مكبر الصوت","وحدة إخراج"],["الوحدة المركزية","وحدة معالجة"],["قرص الفلاش","وحدة تخزين"]]},
+{t:"tf",q:"الشاشة هي محيط إدخال المعلومات.",a:false},
+{t:"tf",q:"الشاشة هي محيط إخراج المعلومات.",a:true},
+{t:"tf",q:"الوحدة المركزية هي محيط إخراج المعلومات.",a:false},
+{t:"tf",q:"المعالج يستعمل لإخراج المعلومات.",a:false},
+{t:"mc",q:"الفأرة هي وحدة:",a:"إدخال",w:["إخراج","تخزين","معالجة"]},
+{t:"mc",q:"الماسح الضوئي هو وحدة:",a:"إدخال",w:["إخراج","تخزين","معالجة"]},
+{t:"mc",q:"الطابعة هي وحدة:",a:"إخراج",w:["إدخال","تخزين","معالجة"]},
+{t:"mc",q:"القرص الصلب هو وحدة:",a:"تخزين",w:["إدخال","إخراج","معالجة"]},
+{t:"tf",q:"القرص المضغوط هو وحدة تخزين داخلية.",a:false},
+{t:"tf",q:"القرص الصلب هو الجزء الذي يتم تخزين الملفات فيه.",a:true}]},
+{n:"كهف الذاكرة",e:"🕳️",q:[
+{t:"mc",q:"الذاكرة التي تُمحى معلوماتها عند انقطاع التيار الكهربائي:",a:"الذاكرة الحية (RAM)",w:["الذاكرة الميتة (ROM)","القرص الصلب","قرص الفلاش"]},
+{t:"mc",q:"الذاكرة التي لا تُمحى معلوماتها عند انقطاع التيار الكهربائي:",a:"الذاكرة الميتة (ROM)",w:["الذاكرة الحية (RAM)","ذاكرة تُمحى دائماً","المعالج"]},
+{t:"mc",q:"الذاكرة المركزية تتكون من:",a:"الذاكرة الحية والذاكرة الميتة",w:["القرص الصلب وقرص الفلاش","المعالج والشاشة","القرص المضغوط وبطاقة الذاكرة"]},
+{t:"tf",q:"قرص الفلاش هو من الذاكرة المركزية.",a:false},
+{t:"tf",q:"الذاكرة الحية هي من الذاكرة المركزية.",a:true},
+{t:"tf",q:"الذاكرة الميتة موجودة داخل البطاقة الأم.",a:true},
+{t:"tf",q:"البطاقة الأم تحتوي على الذاكرة الحية والميتة فقط.",a:false},
+{t:"mc",q:"أي مما يلي ذاكرة ثانوية؟",a:"القرص الصلب",w:["الذاكرة الحية","الذاكرة الميتة","البطاقة الأم"]},
+{t:"mc",q:"أي مما يلي ذاكرة ثانوية؟",a:"القرص المضغوط",w:["la RAM","la ROM","المعالج"]},
+{t:"mc",q:"أي مما يلي ذاكرة ثانوية؟",a:"بطاقة الذاكرة",w:["la RAM","la ROM","الوحدة المركزية"]}]},
+{n:"برج التحويل",e:"🗼",q:[
+{t:"order",q:"رتّب وحدات قياس الذاكرة من الأصغر إلى الأكبر:",items:["bit","Byte","KiloByte","MegaByte","GigaByte","TeraByte"]},
+{t:"mc",q:"للتحويل من وحدة أصغر إلى الوحدة الأكبر التي تليها:",a:"نقسم على 1024",w:["نضرب في 1024","نجمع 1024","نقسم على 100"]},
+{t:"mc",q:"للتحويل من وحدة أكبر إلى الوحدة الأصغر التي تليها:",a:"نضرب في 1024",w:["نقسم على 1024","نطرح 1024","نضرب في 100"]},
+{t:"mc",q:"3 MB = ... KB",a:"3072",w:["3000","1024","30"]},
+{t:"mc",q:"1 Mø = ... ø",a:"1048576",w:["1024","1000000","1048"]},
+{t:"mc",q:"2 Kø = ... ø",a:"2048",w:["2000","1024","4096"]},
+{t:"mc",q:"3072 Gø = ... Tø",a:"3",w:["30","1024","3072"]},
+{t:"mc",q:"15 كيلو أوكتي (Ko) = ... أوكتي (o)",a:"15360",w:["1500","15000","1024"]},
+{t:"mc",q:"25 كيلو أوكتي (Ko) = ... أوكتي (o)",a:"25600",w:["2500","25000","1024"]}]},
+{n:"محطة التشغيل",e:"🔌",q:[
+{t:"order",q:"رتّب خطوات تشغيل الحاسوب:",items:["الضغط على زر تشغيل مخزن الطاقة إن وجد","الضغط على زر تشغيل الوحدة المركزية","الضغط على زر تشغيل الشاشة"]},
+{t:"order",q:"رتّب خطوات إطفاء الحاسوب:",items:["الضغط على الزر ابدأ","الضغط على زر الإيقاف","الضغط على زر OK","الضغط على زر تشغيل الشاشة","الضغط على زر تشغيل مخزن الطاقة إن وجد"]},
+{t:"mc",q:"قبل تشغيل الحاسوب نتأكد من:",a:"توصيل المحيطات بالوحدة المركزية",w:["فتح برنامج الرسام","طباعة الملفات","حذف الأيقونات"]},
+{t:"order",q:"رتّب خطوات فتح برنامج الرسام (Paint):",items:["النقر على الزر ابدأ (Démarrer)","اختيار التعليمة كل البرامج (Tous les programmes)","اختيار الملحقات (Accessoires)","النقر على Paint"]},
+{t:"mc",q:"برنامج الرسام (Paint) هو برنامج:",a:"يستعمل لإنجاز الرسومات الهندسية أو العادية",w:["لتشغيل الأغاني فقط","لكتابة الرسائل فقط","لتخزين الملفات"]}]},
+{n:"مدينة ويندوز",e:"🪟",q:[
+{t:"mc",q:"نظام التشغيل هو:",a:"برنامج يمكننا من استعمال الحاسوب والتحكم في العتاد وتشغيل البرامج الأخرى",w:["جهاز لطباعة الأوراق","ذاكرة ميتة","وحدة إدخال"]},
+{t:"mc",q:"أول ما يظهر من نظام التشغيل Windows هو:",a:"سطح المكتب",w:["الذاكرة الحية","القرص الصلب","لوحة المفاتيح"]},
+{t:"mc",q:"يتكون سطح المكتب من:",a:"أيقونات وشريط المهام ومؤشر الفأرة",w:["الطابعة والماسح","الذاكرة الحية والميتة","الفأرة والشاشة"]},
+{t:"mc",q:"أي مما يلي من عناصر واجهة نظام التشغيل؟",a:"شريط المهام",w:["الذاكرة الميتة","وحدة المعالجة","مكبر الصوت"]},
+{t:"mc",q:"أنواع الأيقونات هي:",a:"أيقونات النظام وأيقونات البرامج وأيقونات الاختصار",w:["أيقونات الذاكرة والمعالج","أيقونات الطابعة والفأرة","أيقونات الأرقام فقط"]},
+{t:"mc",q:"طريقة الدخول إلى الأيقونة:",a:"الضغط مرتين متتاليتين بالجهة اليسرى للفأرة",w:["الضغط مرة واحدة على زر الفراغ","الضغط على زر OK فقط","إطفاء الحاسوب"]},
+{t:"tf",q:"لإغلاق نافذة ننقر على × من شريط العنوان.",a:true},
+{t:"mc",q:"الأيقونة التي تتميز بسهم أسود صغير في الأسفل هي أيقونة:",a:"اختصار",w:["ذاكرة","طابعة","شاشة"]},
+{t:"tf",q:"Windows نظام تشغيل بياني.",a:true}]},
+{n:"قصر المصطلحات",e:"🏯",q:[
+{t:"match",q:"اربط المصطلح الفرنسي بمعناه:",pairs:[["clavier","لوحة المفاتيح"],["la sourie","الفأرة"],["Unité centrale","الوحدة المركزية"],["Scanner","الماسح الضوئي"],["Processeur","المعالج"]]},
+{t:"mc",q:"clavier تعني:",a:"لوحة المفاتيح",w:["الفأرة","الشاشة","الطابعة"]},
+{t:"mc",q:"Unité centrale تعني:",a:"الوحدة المركزية",w:["لوحة المفاتيح","الماسح الضوئي","المعالج"]},
+{t:"mc",q:"Scanner تعني:",a:"الماسح الضوئي",w:["الطابعة","الشاشة","الفأرة"]},
+{t:"mc",q:"Processeur تعني:",a:"المعالج",w:["الوحدة المركزية","الذاكرة الحية","البطاقة الأم"]},
+{t:"mc",q:"la sourie تعني:",a:"الفأرة",w:["لوحة المفاتيح","الشاشة","المعالج"]},
+{t:"mc",q:"la RAM تعني:",a:"الذاكرة الحية",w:["الذاكرة الميتة","القرص الصلب","المعالج"]},
+{t:"mc",q:"la ROM تعني:",a:"الذاكرة الميتة",w:["الذاكرة الحية","القرص الصلب","الشاشة"]}]}
+];
+
+const $=id=>document.getElementById(id),app=$('app');
+let P=JSON.parse(localStorage.getItem('mh_prog')||'{}'); // {i:stars}
+const save=()=>localStorage.setItem('mh_prog',JSON.stringify(P));
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let AC;function beep(f,d,ty){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let o=AC.createOscillator(),g=AC.createGain();o.type=ty||'square';o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const good=()=>{beep(660,.1);setTimeout(()=>beep(880,.15),100)},bad=()=>beep(150,.35,'sawtooth');
+const tot=()=>Object.values(P).reduce((a,b)=>a+b,0);
+function home(){let h=`<div class="bar"><span>⭐ ${tot()} / ${S.length*3}</span><span>اختر مرحلة</span></div><div class="map">`;
+S.forEach((s,i)=>{let open=i==0||P[i-1]!=null;h+=`<div class="blk ${open?'':'lock'}" ${open?`onclick="start(${i})"`:''}><span class="em">${open?s.e:'🔒'}</span>${i+1}. ${s.n}<small>${P[i]!=null?'⭐'.repeat(P[i])+'☆'.repeat(3-P[i]):(open?'ابدأ':'أكمل السابقة')}</small></div>`});
+h+='</div>';
+if(S.every((_,i)=>P[i]!=null))h+=`<div class="card center"><div class="big">🏆</div><div class="q">شارة مهندس الحاسوب! أكملت كل المراحل.</div></div>`;
+h+=`<div class="badges">${S.map((s,i)=>P[i]!=null?`<span title="${s.n}">${s.e}</span>`:'').join('')}</div><div class="center" style="margin-top:14px"><button class="btn" style="background:#a33" onclick="if(confirm('مسح التقدم؟')){P={};save();home()}">مسح التقدم</button></div>`;
+app.innerHTML=h}
+let G;
+function start(i){let qs=sh(S[i].q).slice(0,6);G={i,qs,k:0,hearts:3,right:0};ask()}
+function ask(){let g=G,q=g.qs[g.k];
+let top=`<div class="bar"><span>${S[g.i].e} ${S[g.i].n}</span><span>${'❤️'.repeat(g.hearts)}${'🖤'.repeat(3-g.hearts)}</span></div><div class="card"><div class="prog"><i style="width:${g.k/g.qs.length*100}%"></i></div><div class="q">${q.q}</div><div id="body"></div><div class="msg" id="msg"></div></div>`;
+app.innerHTML=top;let b=$('body');
+if(q.t=='mc'){sh([q.a,...q.w]).forEach(o=>{let e=document.createElement('button');e.className='opt';e.textContent=o;e.onclick=()=>done(o==q.a,'الإجابة: '+q.a,e,b);b.appendChild(e)})}
+else if(q.t=='tf'){[['صح ✅',true],['خطأ ❌',false]].forEach(([l,v])=>{let e=document.createElement('button');e.className='opt';e.textContent=l;e.onclick=()=>done(v==q.a,'الإجابة: '+(q.a?'صح':'خطأ'),e,b);b.appendChild(e)})}
+else if(q.t=='order'){let sel=[],items=sh(q.items);b.innerHTML='<div>اضغط العناصر بالترتيب الصحيح:</div><div id="ch"></div><div id="pk" style="margin:8px 0;font-weight:bold"></div><button class="btn" id="rs">إعادة</button>';
+const draw=()=>{$('ch').innerHTML='';items.forEach(o=>{if(sel.includes(o))return;let e=document.createElement('button');e.className='opt';e.textContent=o;e.onclick=()=>{sel.push(o);draw();if(sel.length==items.length){let ok=sel.every((x,i)=>x==q.items[i]);done(ok,'الترتيب الصحيح: '+q.items.map((x,i)=>(i+1)+') '+x).join(' ← '),null,b)}};$('ch').appendChild(e)});$('pk').innerHTML=sel.map((x,i)=>(i+1)+') '+x).join('<br>')};draw();$('rs').onclick=()=>{sel=[];draw()}}
+else if(q.t=='match'){let L=q.pairs.map(p=>p[0]),R=sh(q.pairs.map(p=>p[1])),sl=null,m={},cnt=0;
+b.innerHTML='<div>اختر عنصراً من اليمين ثم ما يناسبه من اليسار:</div><div class="cols"><div id="L"></div><div id="R"></div></div>';
+const dr=()=>{$('L').innerHTML='';$('R').innerHTML='';L.forEach(l=>{let e=document.createElement('button');e.className='opt'+(sl==l?' sel':'')+(m[l]?' ok':'');e.textContent=l;e.onclick=()=>{if(!m[l]){sl=l;dr()}};$('L').appendChild(e)});
+R.forEach(r=>{let e=document.createElement('button');e.className='opt'+(Object.values(m).includes(r)&&Object.keys(m).some(k=>m[k]==r&&m['_'+k]==r)?' ok':'');e.textContent=r;e.onclick=()=>{if(!sl)return;let used=Object.keys(m).filter(k=>m[k]==r&&k[0]!='_').length;let pr=q.pairs.find(p=>p[0]==sl);
+if(pr[1]==r){m[sl]=r;m['_'+sl]=r;cnt++;good();sl=null;dr();if(cnt==L.length)done(true,'',null,b,true)}else{bad();g.hearts--;sl=null;if(g.hearts<=0){fail();return}ask2(q);return}};$('R').appendChild(e)})};dr();
+function ask2(q){app.querySelector('.bar span:last-child').textContent='❤️'.repeat(g.hearts)+'🖤'.repeat(3-g.hearts);$('msg').innerHTML='<span class="bad">خطأ، حاول مرة أخرى.</span>';dr()}}
+}
+let locked=false;
+function done(ok,ans,btn,b,quiet){let g=G;if(b)b.querySelectorAll('button').forEach(x=>x.disabled=true);
+if(btn)btn.classList.add(ok?'ok':'no');
+if(ok){g.right++;good()}else{bad();g.hearts--}
+$('msg').innerHTML=ok?'<span class="good">أحسنت! 🎉</span>':'<span class="bad">خطأ. '+ans+'</span>';
+let last=g.k==g.qs.length-1;
+let nb=document.createElement('div');nb.style.marginTop='12px';
+if(g.hearts<=0){nb.innerHTML='<button class="btn" id="nx">متابعة</button>';$('msg').after(nb);$('nx').onclick=fail;return}
+nb.innerHTML=`<button class="btn" id="nx">${last?'إنهاء المرحلة':'السؤال التالي'}</button>`;$('msg').after(nb);
+$('nx').onclick=()=>{if(last)win();else{g.k++;ask()}}}
+function fail(){app.innerHTML=`<div class="card center"><div class="big">💔</div><div class="q">انتهت القلوب! راجع الدرس وحاول مرة أخرى.</div><button class="btn" onclick="start(${G.i})">إعادة المرحلة</button> <button class="btn" style="background:#555" onclick="home()">الخريطة</button></div>`}
+function win(){let st=Math.max(1,G.hearts);if(P[G.i]==null||P[G.i]<st)P[G.i]=st;save();beep(523,.15);setTimeout(()=>beep(784,.3),150);
+app.innerHTML=`<div class="card center"><div class="big">${S[G.i].e}</div><div class="q">أكملت «${S[G.i].n}»!</div><div class="big">${'⭐'.repeat(st)}</div><p>أجبت صحيحاً عن ${G.right} من ${G.qs.length} أسئلة.</p><button class="btn" onclick="home()">الخريطة</button></div>`}
+home();
+</script></body></html>
